@@ -1,0 +1,274 @@
+local Players, UIS, Lighting = game:GetService("Players"), game:GetService("UserInputService"), game:GetService("Lighting")
+local LP = Players.LocalPlayer
+local Config = (getgenv and getgenv().HonoredConfig) or {}
+local ExternalBlacklist = Config.Blacklist or {}
+local KEY, keyFile, hasKey = "HonoredHub", "HonoredKey_"..LP.UserId..".txt", false
+local Creator, Accent = "SylentHonored", Color3.fromRGB(140,60,255)
+
+pcall(function()
+	if isfile and isfile(keyFile) and readfile(keyFile) == KEY then hasKey = true end
+end)
+
+if string.lower(LP.Name) \~= string.lower(Creator) then
+	for _,n in ipairs(ExternalBlacklist) do
+		if string.lower(LP.Name) == string.lower(n) then LP:Kick("Estas en la Lista Negra de Honored.") return end
+	end
+end
+
+if not hasKey then
+	local g = Instance.new("ScreenGui", LP:WaitForChild("PlayerGui"))
+	g.Name = "HonoredKey"
+	local f = Instance.new("Frame", g)
+	f.Size, f.Position, f.BackgroundColor3 = UDim2.new(0,300,0,160), UDim2.new(0.5,-150,0.5,-80), Color3.fromRGB(15,15,22)
+	Instance.new("UICorner", f).CornerRadius = UDim.new(0,12)
+	local s = Instance.new("UIStroke", f) s.Color, s.Thickness = Accent, 2
+	local t = Instance.new("TextLabel", f)
+	t.Size, t.BackgroundTransparency, t.Text, t.TextColor3, t.TextSize, t.Font = UDim2.new(1,0,0,40), 1, "Honored Key", Color3.new(1,1,1), 18, Enum.Font.GothamBold
+	local box = Instance.new("TextBox", f)
+	box.Size, box.Position, box.BackgroundColor3, box.PlaceholderText, box.TextColor3, box.TextSize, box.Font =
+		UDim2.new(1,-30,0,36), UDim2.new(0,15,0,50), Color3.fromRGB(30,30,40), "Escribe la Key...", Color3.new(1,1,1), 14, Enum.Font.Gotham
+	Instance.new("UICorner", box).CornerRadius = UDim.new(0,8)
+	local btn = Instance.new("TextButton", f)
+	btn.Size, btn.Position, btn.BackgroundColor3, btn.Text, btn.TextColor3, btn.TextSize, btn.Font =
+		UDim2.new(1,-30,0,36), UDim2.new(0,15,0,100), Color3.fromRGB(0,140,255), "Verificar", Color3.new(1,1,1), 14, Enum.Font.GothamBold
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0,8)
+	local passed = false
+	btn.MouseButton1Click:Connect(function()
+		if box.Text == KEY then
+			pcall(function() if writefile then writefile(keyFile, KEY) end end)
+			passed = true g:Destroy()
+		else
+			btn.Text = "Key Incorrecta" task.wait(1.2) btn.Text = "Verificar"
+		end
+	end)
+	repeat task.wait() until passed
+end
+
+if LP.PlayerGui:FindFirstChild("HonoredUI") then LP.PlayerGui.HonoredUI:Destroy() end
+
+local Positions = {
+	Vector3.new(-1470.2323,-69.2683,-515.8004),
+	Vector3.new(-1468.5712,-57.0262,-14.0805),
+	Vector3.new(-1469.2438,217.7670,326.3714),
+	Vector3.new(-1418.4192,535.4852,762.9784),
+	Vector3.new(-1418.5825,534.5598,1333.0131),
+	Vector3.new(-2062.2646,446.0309,1470.2675),
+	Vector3.new(-3218.9932,672.8281,1473.0908),
+	Vector3.new(-3659.1489,617.2103,1468.7820),
+	Vector3.new(-4128.7095,618.0229,1470.3417)
+}
+
+local SG = Instance.new("ScreenGui", LP:WaitForChild("PlayerGui"))
+SG.Name, SG.ResetOnSpawn = "HonoredUI", false
+
+local Mini = Instance.new("TextButton", SG)
+Mini.Size, Mini.Position, Mini.BackgroundColor3, Mini.Text, Mini.TextSize, Mini.Font, Mini.TextColor3, Mini.Visible =
+	UDim2.new(0,52,0,52), UDim2.new(0.5,-26,0.5,-26), Color3.fromRGB(0,100,220), "H", 26, Enum.Font.GothamBold, Color3.new(1,1,1), false
+Instance.new("UICorner", Mini).CornerRadius = UDim.new(0,12)
+Instance.new("UIStroke", Mini).Color = Accent
+
+local Main = Instance.new("Frame", SG)
+Main.Size, Main.Position, Main.BackgroundColor3 = UDim2.new(0,540,0,410), UDim2.new(0.5,-270,0.5,-205), Color3.fromRGB(12,12,16)
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0,12)
+Instance.new("UIStroke", Main).Color = Accent
+
+local Side = Instance.new("Frame", Main)
+Side.Size, Side.BackgroundColor3 = UDim2.new(0,140,1,0), Color3.fromRGB(18,18,24)
+Instance.new("UICorner", Side).CornerRadius = UDim.new(0,12)
+
+local Logo = Instance.new("TextLabel", Side)
+Logo.Size, Logo.BackgroundTransparency, Logo.Text, Logo.TextColor3, Logo.TextSize, Logo.Font =
+	UDim2.new(1,0,0,42), 1, "HONORED", Color3.new(1,1,1), 14, Enum.Font.GothamBold
+
+local function Nav(txt, y, on)
+	local b = Instance.new("TextButton", Side)
+	b.Size, b.Position, b.BackgroundColor3, b.Text, b.TextColor3, b.TextSize, b.Font, b.TextXAlignment =
+		UDim2.new(1,-12,0,30), UDim2.new(0,6,0,y), on and Color3.fromRGB(30,35,50) or Color3.fromRGB(18,18,24),
+		"  "..txt, on and Accent or Color3.fromRGB(180,180,200), 11, Enum.Font.GothamSemibold, Enum.TextXAlignment.Left
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0,6)
+	return b
+end
+
+local B1, B2, B3, B4 = Nav("KeyBoard Escape",50,true), Nav("Etapas-UI",85,false), Nav("FFlags",120,false), Nav("Lista Negra",155,false)
+
+local Content = Instance.new("Frame", Main)
+Content.Size, Content.Position, Content.BackgroundTransparency = UDim2.new(1,-150,1,-10), UDim2.new(0,145,0,5), 1
+
+local Title = Instance.new("TextLabel", Content)
+Title.Size, Title.BackgroundTransparency, Title.Text, Title.TextColor3, Title.TextSize, Title.Font, Title.TextXAlignment =
+	UDim2.new(1,-34,0,28), 1, "KeyBoard Escape", Color3.new(1,1,1), 15, Enum.Font.GothamBold, Enum.TextXAlignment.Left
+
+local MinBtn = Instance.new("TextButton", Content)
+MinBtn.Size, MinBtn.Position, MinBtn.BackgroundColor3, MinBtn.Text, MinBtn.TextColor3, MinBtn.TextSize, MinBtn.Font =
+	UDim2.new(0,26,0,26), UDim2.new(1,-28,0,1), Color3.fromRGB(35,35,45), "-", Color3.new(1,1,1), 14, Enum.Font.GothamBold
+Instance.new("UICorner", MinBtn).CornerRadius = UDim.new(0,6)
+
+local function MakePage()
+	local p = Instance.new("ScrollingFrame", Content)
+	p.Size, p.Position, p.BackgroundTransparency, p.ScrollBarThickness, p.ScrollBarImageColor3, p.AutomaticCanvasSize, p.Visible =
+		UDim2.new(1,0,1,-34), UDim2.new(0,0,0,32), 1, 3, Accent, Enum.AutomaticSize.Y, false
+	Instance.new("UIListLayout", p).Padding = UDim.new(0,5)
+	return p
+end
+
+local P1, P2, P3, P4 = MakePage(), MakePage(), MakePage(), MakePage()
+P1.Visible = true
+
+local function TP(pos)
+	local c = LP.Character
+	if c and c:FindFirstChild("HumanoidRootPart") then
+		c.HumanoidRootPart.CFrame = CFrame.new(pos + Vector3.new(0,3,0))
+		task.wait(0.1)
+		c.HumanoidRootPart.CFrame = CFrame.new(pos + Vector3.new(0.5,1,0.5))
+		task.wait(0.08)
+		c.HumanoidRootPart.CFrame = CFrame.new(pos + Vector3.new(0,1,0))
+	end
+end
+
+for i,p in ipairs(Positions) do
+	local b = Instance.new("TextButton", P1)
+	b.Size, b.BackgroundColor3, b.Text, b.TextColor3, b.TextSize, b.Font, b.TextXAlignment =
+		UDim2.new(1,-4,0,32), Color3.fromRGB(25,25,35), "  Etapa "..i, Color3.new(1,1,1), 12, Enum.Font.GothamSemibold, Enum.TextXAlignment.Left
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0,6)
+	b.MouseButton1Click:Connect(function() TP(p) end)
+end
+
+local function MiniUI(n, pos)
+	if SG:FindFirstChild("M"..n) then return end
+	local m = Instance.new("Frame", SG)
+	m.Name, m.Size, m.Position, m.BackgroundColor3 = "M"..n, UDim2.new(0,130,0,72), UDim2.new(0.5,-65,0.15,0), Color3.fromRGB(16,16,22)
+	Instance.new("UICorner", m).CornerRadius = UDim.new(0,8)
+	Instance.new("UIStroke", m).Color = Accent
+	local t = Instance.new("TextLabel", m)
+	t.Size, t.Position, t.BackgroundTransparency, t.Text, t.TextColor3, t.TextSize, t.Font, t.TextXAlignment =
+		UDim2.new(1,-26,0,18), UDim2.new(0,6,0,4), 1, "Etapa "..n, Color3.new(1,1,1), 11, Enum.Font.GothamBold, Enum.TextXAlignment.Left
+	local go = Instance.new("TextButton", m)
+	go.Size, go.Position, go.BackgroundColor3, go.Text, go.TextColor3, go.TextSize, go.Font =
+		UDim2.new(1,-10,0,24), UDim2.new(0,5,0,32), Accent, "IR", Color3.new(1,1,1), 11, Enum.Font.GothamBold
+	Instance.new("UICorner", go).CornerRadius = UDim.new(0,5)
+	go.MouseButton1Click:Connect(function() TP(pos) end)
+	local x = Instance.new("TextButton", m)
+	x.Size, x.Position, x.BackgroundColor3, x.Text, x.TextColor3, x.TextSize, x.Font =
+		UDim2.new(0,20,0,20), UDim2.new(1,-24,0,3), Color3.fromRGB(200,50,50), "X", Color3.new(1,1,1), 11, Enum.Font.GothamBold
+	Instance.new("UICorner", x).CornerRadius = UDim.new(0,4)
+	x.MouseButton1Click:Connect(function() m:Destroy() end)
+	local drag, ds, sp = false, nil, nil
+	t.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then drag, ds, sp = true, i.Position, m.Position end end)
+	t.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then drag = false end end)
+	UIS.InputChanged:Connect(function(i)
+		if drag and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+			local d = i.Position - ds
+			m.Position = UDim2.new(sp.X.Scale, sp.X.Offset + d.X, sp.Y.Scale, sp.Y.Offset + d.Y)
+		end
+	end)
+end
+
+for i,p in ipairs(Positions) do
+	local b = Instance.new("TextButton", P2)
+	b.Size, b.BackgroundColor3, b.Text, b.TextColor3, b.TextSize, b.Font, b.TextXAlignment =
+		UDim2.new(1,-4,0,32), Color3.fromRGB(25,25,35), "  Mini -> "..i, Color3.new(1,1,1), 12, Enum.Font.GothamSemibold, Enum.TextXAlignment.Left
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0,6)
+	b.MouseButton1Click:Connect(function() MiniUI(i, p) end)
+end
+
+local function MakeFlag(txt, fn)
+	local b = Instance.new("TextButton", P3)
+	b.Size, b.BackgroundColor3, b.Text, b.TextColor3, b.TextSize, b.Font, b.TextXAlignment =
+		UDim2.new(1,-4,0,32), Color3.fromRGB(25,25,35), "  "..txt, Color3.new(1,1,1), 12, Enum.Font.GothamSemibold, Enum.TextXAlignment.Left
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0,6)
+	b.MouseButton1Click:Connect(fn)
+end
+
+MakeFlag("FPS Boost Completo", function()
+	pcall(function() settings().Rendering.QualityLevel = 1 end)
+	pcall(function() UserSettings():GetService("UserGameSettings").SavedQualityLevel = 1 end)
+	Lighting.GlobalShadows, Lighting.FogEnd = false, 9e9
+	for _,v in pairs(Lighting:GetChildren()) do
+		if v:IsA("BloomEffect") or v:IsA("BlurEffect") or v:IsA("SunRaysEffect") or v:IsA("ColorCorrectionEffect") or v:IsA("DepthOfFieldEffect") then v.Enabled = false end
+	end
+	for _,v in pairs(workspace:GetDescendants()) do
+		if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Smoke") or v:IsA("Fire") or v:IsA("Sparkles") then v.Enabled = false end
+	end
+end)
+
+MakeFlag("Quitar Animaciones", function()
+	local char = LP.Character
+	if char then
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		if hum then for _,t in pairs(hum:GetPlayingAnimationTracks()) do t:Stop() end end
+		local a = char:FindFirstChild("Animate") if a then a:Destroy() end
+	end
+	LP.CharacterAdded:Connect(function(c) task.wait(0.4) local a = c:FindFirstChild("Animate") if a then a:Destroy() end end)
+end)
+
+MakeFlag("Quitar Teclas", function()
+	for _,v in pairs(workspace:GetDescendants()) do
+		if v:IsA("BasePart") then
+			local n = string.lower(v.Name)
+			if string.find(n,"key") or string.find(n,"tecla") then v:Destroy() end
+		end
+	end
+end)
+
+MakeFlag("Anti Regen Teclas", function()
+	for _,v in pairs(workspace:GetDescendants()) do
+		if v:IsA("Script") or v:IsA("LocalScript") then
+			local n = string.lower(v.Name)
+			if string.find(n,"key") or string.find(n,"spawn") or string.find(n,"regen") then v.Disabled = true end
+		end
+	end
+end)
+
+MakeFlag("Quitar Sombras + Niebla", function()
+	Lighting.GlobalShadows, Lighting.FogEnd = false, 9e9
+end)
+
+MakeFlag("Desactivar Particulas", function()
+	for _,v in pairs(workspace:GetDescendants()) do
+		if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Smoke") or v:IsA("Fire") then v.Enabled = false end
+	end
+end)
+
+local BLInfo = Instance.new("TextLabel", P4)
+BLInfo.Size, BLInfo.BackgroundColor3, BLInfo.Text, BLInfo.TextColor3, BLInfo.TextSize, BLInfo.Font, BLInfo.TextXAlignment =
+	UDim2.new(1,-4,0,90), Color3.fromRGB(25,25,35),
+	"  Creador: SylentHonored\n  (Nunca es kickeado)\n\n  Lista Negra se controla\n  desde afuera con:\n  getgenv().HonoredConfig",
+	Color3.new(1,1,1), 11, Enum.Font.Gotham, Enum.TextXAlignment.Left
+Instance.new("UICorner", BLInfo).CornerRadius = UDim.new(0,6)
+
+local function SetPage(n)
+	P1.Visible, P2.Visible, P3.Visible, P4.Visible = n==1, n==2, n==3, n==4
+	Title.Text = ({"KeyBoard Escape","Etapas-UI","FFlags","Lista Negra"})[n]
+	for i,b in ipairs({B1,B2,B3,B4}) do
+		b.BackgroundColor3 = i==n and Color3.fromRGB(30,35,50) or Color3.fromRGB(18,18,24)
+		b.TextColor3 = i==n and Accent or Color3.fromRGB(180,180,200)
+	end
+end
+
+B1.MouseButton1Click:Connect(function() SetPage(1) end)
+B2.MouseButton1Click:Connect(function() SetPage(2) end)
+B3.MouseButton1Click:Connect(function() SetPage(3) end)
+B4.MouseButton1Click:Connect(function() SetPage(4) end)
+
+MinBtn.MouseButton1Click:Connect(function() Main.Visible, Mini.Visible = false, true end)
+Mini.MouseButton1Click:Connect(function() Main.Visible, Mini.Visible = true, false end)
+
+local drag, ds, sp = false, nil, nil
+local function startDrag(i)
+	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+		drag, ds, sp = true, i.Position, Main.Position
+	end
+end
+local function endDrag(i)
+	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then drag = false end
+end
+Title.InputBegan:Connect(startDrag) Title.InputEnded:Connect(endDrag)
+Logo.InputBegan:Connect(startDrag) Logo.InputEnded:Connect(endDrag)
+UIS.InputChanged:Connect(function(i)
+	if drag and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+		local d = i.Position - ds
+		Main.Position = UDim2.new(sp.X.Scale, sp.X.Offset + d.X, sp.Y.Scale, sp.Y.Offset + d.Y)
+	end
+end)
+
+print("Honored listo")
